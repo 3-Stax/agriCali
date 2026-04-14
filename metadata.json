@@ -1,0 +1,5 @@
+{
+  "name": "AgriCost Calculator",
+  "description": "A comprehensive agricultural costing and profit analysis tool based on crop-specific data.",
+  "requestFramePermissions": []
+}
