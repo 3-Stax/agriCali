@@ -1,4 +1,4 @@
-{
+export const cropData = {
     id: "longCaynne",
     name: "Long Cayenne",
     income: {
