@@ -13,8 +13,7 @@ import {
   Sprout,
   Calculator,
   RotateCcw,
-  Save,
-  Edit3
+  Sparkles
 } from 'lucide-react';
 import { 
   PieChart, 
@@ -26,7 +25,10 @@ import {
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { CROPS } from './constants';
-import { CropData, CostCategory, CostItem } from './types';
+import { CropData, CostCategory } from './types';
+
+// Asset import (adjust path if your file is located elsewhere in src/)
+import namagriLogo from './assets/namagrilogo.jpg';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -89,7 +91,7 @@ export default function App() {
     const grossProfit = totalRevenue - totalVariableCosts;
     const grossMargin = totalRevenue > 0 ? (grossProfit / totalRevenue) * 100 : 0;
     const totalCostOfProduction = totalVariableCosts + totalFixedCosts;
-    const producerLevy = totalRevenue * 0.014; // 1.4% levy as per data
+    const producerLevy = totalRevenue * 0.014; // 1.4% levy
     
     const netProfitBeforeTax = grossProfit - totalFixedCosts - producerLevy;
     const incomeTax = Math.max(0, netProfitBeforeTax * 0.30);
@@ -117,150 +119,176 @@ export default function App() {
   };
 
   const costDistributionData = useMemo(() => {
-    const data = [
+    return [
       ...editableData.variableCosts.map(cat => ({ name: cat.name, value: cat.subtotal })),
       ...editableData.fixedCosts.map(cat => ({ name: `Fixed: ${cat.name}`, value: cat.subtotal }))
     ].filter(d => d.value > 0);
-    return data;
   }, [editableData]);
 
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('en-NA', {
-      style: 'currency',
-      currency: 'NAD',
-      minimumFractionDigits: 2
-    }).format(value);
-  };
+ const formatCurrency = (value: number) => {
+  const formattedNumber = new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }).format(value);
+
+  return `N$ ${formattedNumber}`;
+};
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-[#1A1A1A] font-sans p-4 md:p-8">
-      <div className="max-w-7xl mx-auto space-y-8">
-        {/* Header */}
-        <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-200 pb-6">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight text-gray-900 flex items-center gap-2">
-              <Calculator className="w-8 h-8 text-emerald-600" />
-              AgriCost Calculator
-            </h1>
-            <p className="text-gray-500 mt-1">Interactive production costing & profit analysis</p>
+    <div className="min-h-screen bg-slate-50/80 text-slate-900 font-sans antialiased pb-12 selection:bg-emerald-500 selection:text-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-8">
+        
+        {/* Header & Logo */}
+        <header className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 backdrop-blur-md">
+          <div className="flex items-center gap-4">
+            <img 
+              src={namagriLogo} 
+              alt="NamAgri Logo" 
+              className="h-12 w-auto object-contain rounded-xl border border-slate-100 shadow-xs"
+            />
+            
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+                  AgriCost <span className="text-emerald-600">Calculator</span>
+                </h1>
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <Sparkles className="w-2.5 h-2.5" /> Pro
+                </span>
+              </div>
+              <p className="text-xs font-medium text-slate-500 mt-0.5">
+                Dynamic Agricultural Costing & Forecasting
+              </p>
+            </div>
           </div>
           
-          <div className="flex flex-col md:flex-row items-end md:items-center gap-4">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <button 
               onClick={resetToDefaults}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200/80 border border-slate-200 rounded-xl transition-all active:scale-95 cursor-pointer"
             >
-              <RotateCcw className="w-4 h-4" />
+              <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
               Reset Defaults
             </button>
-            <div className="relative inline-block w-full md:w-64">
-              <label htmlFor="crop-select" className="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1">
-                Select Crop Template
-              </label>
+
+            <div className="relative w-full sm:w-64">
               <select
                 id="crop-select"
+                aria-label="Select Crop Template"
                 value={selectedCropId}
                 onChange={(e) => setSelectedCropId(e.target.value)}
-                className="w-full bg-white border border-gray-300 rounded-lg px-4 py-2.5 appearance-none focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all cursor-pointer font-medium"
+                className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-800 appearance-none focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all cursor-pointer shadow-inner"
               >
                 {CROPS.map(crop => (
                   <option key={crop.id} value={crop.id}>{crop.name}</option>
                 ))}
               </select>
-              <ChevronDown className="absolute right-3 bottom-3 w-4 h-4 text-gray-400 pointer-events-none" />
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
             </div>
           </div>
         </header>
 
-        {/* Main Dashboard Grid */}
+        {/* Main Dashboard Layout */}
         <main className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           
-          {/* Left Column: Summary Cards & Charts */}
+          {/* Left Column: Metrics & Chart */}
           <div className="lg:col-span-4 space-y-6">
             <div className="grid grid-cols-1 gap-4">
               <MetricCard 
                 title="Total Revenue" 
                 value={formatCurrency(editableData.income.totalRevenue)} 
-                icon={<TrendingUp className="text-emerald-500" />}
-                trend="Income per Hectare"
+                icon={<TrendingUp className="w-5 h-5 text-emerald-600" />}
+                badge="Revenue / Ha"
+                badgeStyle="bg-emerald-50 text-emerald-700"
               />
               <MetricCard 
                 title="Total Production Cost" 
                 value={formatCurrency(editableData.summary.totalCostOfProduction)} 
-                icon={<TrendingDown className="text-amber-500" />}
-                trend="Variable + Fixed"
+                icon={<TrendingDown className="w-5 h-5 text-amber-600" />}
+                badge="Variable + Fixed"
+                badgeStyle="bg-amber-50 text-amber-700"
               />
               <MetricCard 
                 title="Net Profit" 
                 value={formatCurrency(editableData.summary.netProfit)} 
-                icon={<DollarSign className="text-blue-500" />}
+                icon={<DollarSign className="w-5 h-5 text-emerald-100" />}
                 highlight
-                trend="After Tax & Levies"
+                badge="After Tax & Levies"
+                badgeStyle="bg-emerald-500/30 text-emerald-100"
               />
             </div>
 
-            <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 sticky top-8">
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-400 mb-6 flex items-center gap-2">
-                <PieChartIcon className="w-4 h-4" />
-                Cost Distribution
-              </h3>
-              <div className="h-64">
+            {/* Cost Breakdown Chart */}
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 sticky top-6">
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                  <PieChartIcon className="w-4 h-4 text-emerald-600" />
+                  Cost Distribution
+                </h3>
+              </div>
+              <div className="h-56">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
                       data={costDistributionData}
                       cx="50%"
                       cy="50%"
-                      innerRadius={60}
-                      outerRadius={80}
-                      paddingAngle={5}
+                      innerRadius={55}
+                      outerRadius={75}
+                      paddingAngle={4}
                       dataKey="value"
                     >
-                      {costDistributionData.map((entry, index) => (
+                      {costDistributionData.map((_, index) => (
                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                       ))}
                     </Pie>
                     <Tooltip 
                       formatter={(value: number) => formatCurrency(value)}
-                      contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
+                      contentStyle={{ 
+                        borderRadius: '12px', 
+                        border: '1px solid #e2e8f0', 
+                        boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.05)',
+                        backgroundColor: '#ffffff' 
+                      }}
                     />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
-              <div className="mt-4 space-y-2 max-h-48 overflow-y-auto pr-2">
+              <div className="mt-4 space-y-2.5 max-h-48 overflow-y-auto pr-1 text-xs">
                 {costDistributionData.map((entry, index) => (
-                  <div key={entry.name} className="flex items-center justify-between text-sm">
-                    <div className="flex items-center gap-2">
-                      <div className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
-                      <span className="text-gray-600 truncate">{entry.name}</span>
+                  <div key={entry.name} className="flex items-center justify-between text-slate-600">
+                    <div className="flex items-center gap-2 truncate pr-2">
+                      <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
+                      <span className="truncate">{entry.name}</span>
                     </div>
-                    <span className="font-medium shrink-0 ml-2">{formatCurrency(entry.value)}</span>
+                    <span className="font-semibold text-slate-900 shrink-0">{formatCurrency(entry.value)}</span>
                   </div>
                 ))}
               </div>
             </div>
           </div>
 
-          {/* Right Column: Interactive Form */}
+          {/* Right Column: Editable Inputs & Calculations */}
           <div className="lg:col-span-8 space-y-6">
-            {/* Income Section */}
-            <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-              <div className="bg-emerald-50 px-6 py-4 border-b border-emerald-100 flex items-center justify-between">
-                <h2 className="text-lg font-bold text-emerald-900 flex items-center gap-2">
-                  <TrendingUp className="w-5 h-5" />
-                  Income Settings
+            
+            {/* Income Configuration */}
+            <section className="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+              <div className="bg-gradient-to-r from-emerald-500/10 via-emerald-500/5 to-transparent px-6 py-4 border-b border-emerald-100 flex items-center justify-between">
+                <h2 className="text-base font-bold text-emerald-950 flex items-center gap-2">
+                  <TrendingUp className="w-4 h-4 text-emerald-600" />
+                  Income Configuration
                 </h2>
-                <span className="text-emerald-700 font-bold">{formatCurrency(editableData.income.totalRevenue)}</span>
+                <span className="text-emerald-700 font-extrabold text-lg">{formatCurrency(editableData.income.totalRevenue)}</span>
               </div>
               <div className="p-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <InputItem 
-                    label={`Units per Hectare (${editableData.income.unit})`} 
+                    label={`Yield per Hectare (${editableData.income.unit})`} 
                     value={editableData.income.unitsPerHa}
                     onChange={(v) => handleIncomeChange('unitsPerHa', v)}
                   />
                   <InputItem 
-                    label={`Price per Unit (${editableData.income.unit})`} 
+                    label={`Market Price per Unit (${editableData.income.unit})`} 
                     value={editableData.income.pricePerUnit}
                     onChange={(v) => handleIncomeChange('pricePerUnit', v)}
                     isCurrency
@@ -270,15 +298,15 @@ export default function App() {
             </section>
 
             {/* Variable Costs Section */}
-            <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-              <div className="bg-amber-50 px-6 py-4 border-b border-amber-100 flex items-center justify-between">
-                <h2 className="text-lg font-bold text-amber-900 flex items-center gap-2">
-                  <Layers className="w-5 h-5" />
+            <section className="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+              <div className="bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent px-6 py-4 border-b border-amber-100 flex items-center justify-between">
+                <h2 className="text-base font-bold text-amber-950 flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-amber-600" />
                   Variable Costs Breakdown
                 </h2>
-                <span className="text-amber-700 font-bold">{formatCurrency(editableData.summary.totalVariableCosts)}</span>
+                <span className="text-amber-800 font-extrabold text-lg">{formatCurrency(editableData.summary.totalVariableCosts)}</span>
               </div>
-              <div className="divide-y divide-gray-100">
+              <div className="divide-y divide-slate-100">
                 {editableData.variableCosts.map((category, catIdx) => (
                   <CategoryAccordion 
                     key={category.name}
@@ -293,15 +321,15 @@ export default function App() {
             </section>
 
             {/* Fixed Costs Section */}
-            <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-              <div className="bg-blue-50 px-6 py-4 border-b border-blue-100 flex items-center justify-between">
-                <h2 className="text-lg font-bold text-blue-900 flex items-center gap-2">
-                  <Briefcase className="w-5 h-5" />
+            <section className="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+              <div className="bg-gradient-to-r from-blue-500/10 via-blue-500/5 to-transparent px-6 py-4 border-b border-blue-100 flex items-center justify-between">
+                <h2 className="text-base font-bold text-blue-950 flex items-center gap-2">
+                  <Briefcase className="w-4 h-4 text-blue-600" />
                   Fixed Costs Breakdown
                 </h2>
-                <span className="text-blue-700 font-bold">{formatCurrency(editableData.summary.totalFixedCosts)}</span>
+                <span className="text-blue-800 font-extrabold text-lg">{formatCurrency(editableData.summary.totalFixedCosts)}</span>
               </div>
-              <div className="divide-y divide-gray-100">
+              <div className="divide-y divide-slate-100">
                 {editableData.fixedCosts.map((category, catIdx) => (
                   <CategoryAccordion 
                     key={category.name}
@@ -315,61 +343,81 @@ export default function App() {
               </div>
             </section>
 
-            {/* Final Summary Section */}
-            <section className="bg-gray-900 text-white rounded-2xl shadow-xl p-8">
-              <h2 className="text-xl font-bold mb-8 flex items-center gap-2">
-                <Calculator className="w-6 h-6 text-emerald-400" />
-                Live Profitability Analysis
+            {/* Final Profitability Card */}
+            <section className="bg-slate-900 text-white rounded-2xl shadow-xl p-6 sm:p-8 relative overflow-hidden border border-slate-800">
+              <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+              <h2 className="text-lg font-bold mb-6 flex items-center gap-2">
+                <Calculator className="w-5 h-5 text-emerald-400" />
+                Live Profitability Overview
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-                <div className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 relative z-10">
+                <div className="space-y-3.5">
                   <SummaryRow label="Gross Profit" value={formatCurrency(editableData.summary.grossProfit)} />
                   <SummaryRow label="Gross Margin" value={`${editableData.summary.grossMargin}%`} />
-                  <SummaryRow label="Producer Levy (1.4%)" value={formatCurrency(editableData.summary.producerLevy)} color="text-red-400" />
-                  <div className="pt-4 border-t border-gray-800">
+                  <SummaryRow label="Producer Levy (1.4%)" value={formatCurrency(editableData.summary.producerLevy)} color="text-amber-400" />
+                  <div className="pt-3 border-t border-slate-800">
                     <SummaryRow label="Net Profit Before Tax" value={formatCurrency(editableData.summary.netProfitBeforeTax)} bold />
                   </div>
                 </div>
-                <div className="space-y-4">
+                <div className="space-y-3.5">
                   <SummaryRow label="Income Tax (30%)" value={formatCurrency(editableData.summary.incomeTax)} color="text-red-400" />
-                  <div className="pt-4 border-t border-emerald-500/30">
-                    <div className="flex items-center justify-between">
-                      <span className="text-emerald-400 font-bold text-lg">Estimated Net Profit</span>
-                      <span className="text-3xl font-black text-white">{formatCurrency(editableData.summary.netProfit)}</span>
+                  <div className="pt-3 border-t border-emerald-500/30">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                      <span className="text-emerald-400 font-bold text-sm">Estimated Net Profit</span>
+                      <span className="text-2xl sm:text-3xl font-black text-white tracking-tight">{formatCurrency(editableData.summary.netProfit)}</span>
                     </div>
                   </div>
                 </div>
               </div>
             </section>
+
           </div>
         </main>
 
-        <footer className="text-center text-gray-400 text-sm py-8 border-t border-gray-200">
-          <p>© 2026 AgriCost Calculator • Dynamic Forecasting Tool</p>
+        <footer className="text-center text-slate-400 text-xs py-6 border-t border-slate-200/80">
+          <p>© {new Date().getFullYear()} AgriCost Calculator • Dynamic Costing Tool</p>
         </footer>
       </div>
     </div>
   );
 }
 
-function MetricCard({ title, value, icon, trend, highlight = false }: { title: string, value: string, icon: React.ReactNode, trend: string, highlight?: boolean }) {
+// Subcomponents
+
+function MetricCard({ 
+  title, 
+  value, 
+  icon, 
+  badge, 
+  badgeStyle,
+  highlight = false 
+}: { 
+  title: string, 
+  value: string, 
+  icon: React.ReactNode, 
+  badge: string, 
+  badgeStyle?: string,
+  highlight?: boolean 
+}) {
   return (
     <motion.div 
       whileHover={{ y: -2 }}
       className={cn(
-        "p-6 rounded-2xl border transition-all",
-        highlight ? "bg-emerald-600 border-emerald-500 text-white shadow-lg shadow-emerald-200" : "bg-white border-gray-100 shadow-sm"
+        "p-5 rounded-2xl border transition-all shadow-sm",
+        highlight 
+          ? "bg-gradient-to-br from-emerald-600 to-teal-700 border-emerald-500 text-white shadow-emerald-500/10" 
+          : "bg-white border-slate-200/80 text-slate-900"
       )}
     >
-      <div className="flex items-start justify-between mb-4">
-        <div className={cn("p-2 rounded-lg", highlight ? "bg-emerald-500" : "bg-gray-50")}>
+      <div className="flex items-center justify-between mb-3">
+        <div className={cn("p-2 rounded-xl", highlight ? "bg-emerald-500/20" : "bg-slate-100")}>
           {icon}
         </div>
-        <span className={cn("text-xs font-bold uppercase tracking-widest", highlight ? "text-emerald-200" : "text-gray-400")}>
-          {trend}
+        <span className={cn("text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full", badgeStyle)}>
+          {badge}
         </span>
       </div>
-      <h3 className={cn("text-sm font-medium mb-1", highlight ? "text-emerald-100" : "text-gray-500")}>{title}</h3>
+      <h3 className={cn("text-xs font-semibold mb-1", highlight ? "text-emerald-100" : "text-slate-500")}>{title}</h3>
       <p className="text-2xl font-bold tracking-tight">{value}</p>
     </motion.div>
   );
@@ -378,16 +426,16 @@ function MetricCard({ title, value, icon, trend, highlight = false }: { title: s
 function InputItem({ label, value, onChange, isCurrency = false }: { label: string, value: number, onChange: (v: number) => void, isCurrency?: boolean }) {
   return (
     <div>
-      <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">{label}</label>
+      <label className="block text-xs font-semibold text-slate-600 mb-2">{label}</label>
       <div className="relative">
-        {isCurrency && <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">$</span>}
+        {isCurrency && <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-semibold">N$</span>}
         <input 
           type="number"
           value={value}
           onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
           className={cn(
-            "w-full bg-gray-50 border border-gray-200 rounded-lg py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all font-medium",
-            isCurrency ? "pl-7 pr-3" : "px-3"
+            "w-full bg-slate-50/50 border border-slate-200 rounded-xl py-2.5 text-sm font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all",
+            isCurrency ? "pl-9 pr-3" : "px-3.5"
           )}
         />
       </div>
@@ -412,20 +460,20 @@ function CategoryAccordion({
     <div className="group">
       <button 
         onClick={onToggle}
-        className="w-full px-6 py-4 flex items-center justify-between hover:bg-gray-50 transition-colors"
+        className="w-full px-6 py-4 flex items-center justify-between hover:bg-slate-50/80 transition-colors text-left cursor-pointer"
       >
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 group-hover:bg-white transition-colors">
+          <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600 group-hover:bg-white group-hover:shadow-xs transition-all">
             {category.name.includes('Labour') ? <Briefcase className="w-4 h-4" /> : 
              category.name.includes('Transport') ? <Truck className="w-4 h-4" /> :
              category.name.includes('Plant') ? <Sprout className="w-4 h-4" /> :
              <Layers className="w-4 h-4" />}
           </div>
-          <span className="font-semibold text-gray-700">{category.name}</span>
+          <span className="font-semibold text-sm text-slate-800">{category.name}</span>
         </div>
         <div className="flex items-center gap-4">
-          <span className="font-bold text-gray-900">{formatCurrency(category.subtotal)}</span>
-          {isExpanded ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
+          <span className="font-bold text-sm text-slate-900">{formatCurrency(category.subtotal)}</span>
+          {isExpanded ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
         </div>
       </button>
       
@@ -435,41 +483,39 @@ function CategoryAccordion({
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden bg-gray-50/50"
+            className="overflow-hidden bg-slate-50/60 border-t border-slate-100"
           >
-            <div className="px-6 pb-6 pt-2">
-              <div className="space-y-4">
-                {category.items.map((item, idx) => (
-                  <div key={idx} className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end border-b border-gray-100 pb-4 last:border-0">
-                    <div className="md:col-span-5">
-                      <span className="block text-[10px] font-bold uppercase text-gray-400 mb-1">Description</span>
-                      <span className="text-sm text-gray-700 font-medium">{item.description}</span>
-                    </div>
-                    <div className="md:col-span-2">
-                      <label className="block text-[10px] font-bold uppercase text-gray-400 mb-1">Qty ({item.unit})</label>
-                      <input 
-                        type="number"
-                        value={item.quantity}
-                        onChange={(e) => onItemChange(idx, 'quantity', parseFloat(e.target.value) || 0)}
-                        className="w-full bg-white border border-gray-200 rounded px-2 py-1 text-sm focus:ring-1 focus:ring-emerald-500 outline-none"
-                      />
-                    </div>
-                    <div className="md:col-span-2">
-                      <label className="block text-[10px] font-bold uppercase text-gray-400 mb-1">Cost/Unit</label>
-                      <input 
-                        type="number"
-                        value={item.costPerUnit}
-                        onChange={(e) => onItemChange(idx, 'costPerUnit', parseFloat(e.target.value) || 0)}
-                        className="w-full bg-white border border-gray-200 rounded px-2 py-1 text-sm focus:ring-1 focus:ring-emerald-500 outline-none"
-                      />
-                    </div>
-                    <div className="md:col-span-3 text-right">
-                      <span className="block text-[10px] font-bold uppercase text-gray-400 mb-1">Subtotal</span>
-                      <span className="text-sm font-bold text-gray-900">{formatCurrency(item.total)}</span>
-                    </div>
+            <div className="px-6 py-4 space-y-3">
+              {category.items.map((item, idx) => (
+                <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center bg-white p-3 rounded-xl border border-slate-200/60 shadow-2xs">
+                  <div className="sm:col-span-5">
+                    <span className="block text-[10px] font-bold uppercase text-slate-400">Description</span>
+                    <span className="text-xs font-semibold text-slate-700">{item.description}</span>
                   </div>
-                ))}
-              </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-[10px] font-bold uppercase text-slate-400">Qty ({item.unit})</label>
+                    <input 
+                      type="number"
+                      value={item.quantity}
+                      onChange={(e) => onItemChange(idx, 'quantity', parseFloat(e.target.value) || 0)}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs font-semibold text-slate-800 focus:bg-white focus:ring-1 focus:ring-emerald-500 outline-none"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-[10px] font-bold uppercase text-slate-400">Cost/Unit</label>
+                    <input 
+                      type="number"
+                      value={item.costPerUnit}
+                      onChange={(e) => onItemChange(idx, 'costPerUnit', parseFloat(e.target.value) || 0)}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs font-semibold text-slate-800 focus:bg-white focus:ring-1 focus:ring-emerald-500 outline-none"
+                    />
+                  </div>
+                  <div className="sm:col-span-3 text-right">
+                    <span className="block text-[10px] font-bold uppercase text-slate-400">Subtotal</span>
+                    <span className="text-xs font-bold text-slate-900">{formatCurrency(item.total)}</span>
+                  </div>
+                </div>
+              ))}
             </div>
           </motion.div>
         )}
@@ -478,20 +524,11 @@ function CategoryAccordion({
   );
 }
 
-function SummaryRow({ label, value, color = "text-gray-300", bold = false }: { label: string, value: string, color?: string, bold?: boolean }) {
+function SummaryRow({ label, value, color = "text-slate-300", bold = false }: { label: string, value: string, color?: string, bold?: boolean }) {
   return (
-    <div className="flex items-center justify-between">
-      <span className={cn("text-sm", bold ? "font-bold text-white" : "text-gray-400")}>{label}</span>
-      <span className={cn("font-mono", bold ? "text-xl font-bold text-white" : color)}>{value}</span>
-    </div>
-  );
-}
-
-function DetailItem({ label, value, className }: { label: string, value: string, className?: string }) {
-  return (
-    <div className={className}>
-      <span className="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1">{label}</span>
-      <span className="text-lg font-medium text-gray-900">{value}</span>
+    <div className="flex items-center justify-between text-sm">
+      <span className={bold ? "font-bold text-white" : "text-slate-400"}>{label}</span>
+      <span className={cn("font-mono", bold ? "text-lg font-bold text-white" : color)}>{value}</span>
     </div>
   );
 }
